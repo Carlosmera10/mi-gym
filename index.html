@@ -153,6 +153,11 @@ main{padding:0 32px 120px;max-width:920px;width:100%;margin:0 auto}
 .sets.t-reps{grid-template-columns:40px minmax(0,1fr) 76px 46px}
 .sets.t-tiempo{grid-template-columns:40px minmax(0,1fr) 80px 46px}
 .sets.t-distancia{grid-template-columns:40px minmax(0,1fr) 70px 70px 46px}
+.sets.t-tiempo.crono{grid-template-columns:40px minmax(0,1fr) 76px 48px 46px}
+.crono-btn{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;justify-self:center;background:var(--accent-soft);color:var(--accent);border:1.5px solid var(--accent-line)}
+.crono-btn:hover{background:var(--accent-soft);color:var(--accent-ink)}
+.crono-btn.next{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 3px 10px rgba(194,65,12,.3)}
+.crono-btn.again{background:transparent;border-color:transparent;color:var(--done)}
 .sets .h{font-size:.74rem;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.03em;text-align:center}
 .sets .h.l{text-align:left}
 .unit-btn{background:transparent;color:var(--accent-ink);font-size:.74rem;font-weight:700;padding:2px 4px;min-height:24px;text-transform:uppercase;border:1px dashed var(--accent-line);border-radius:6px;justify-self:center;gap:3px}
@@ -187,6 +192,56 @@ main{padding:0 32px 120px;max-width:920px;width:100%;margin:0 auto}
 .rest-bar button{background:rgba(255,255,255,.1);color:#fff;min-height:40px;padding:6px 10px}
 .rest-bar button:hover{background:rgba(255,255,255,.18)}
 .rest-bar.over .time{color:#ffb38a}
+/* ---- Cronómetro de series de tiempo (pantalla completa) ---- */
+.stimer{--timer-num:#000;position:fixed;inset:0;z-index:450;display:flex;flex-direction:column;background:var(--panel);color:var(--ink);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:background .25s}
+:root[data-theme=dark] .stimer{--timer-num:#fff}
+.stimer.st-prep,.stimer.st-switch{background:#facc15;color:#18223a;--timer-num:#18223a}
+.stimer.st-paused{background:var(--subtle)}
+.stimer.st-done{background:var(--done-soft)}
+.st-top{display:flex;align-items:center;gap:12px;padding:16px 16px 0}
+.st-top button{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;background:var(--chip);color:inherit}
+.st-top button:hover{background:var(--chip)}
+.st-top button.off{opacity:.45}
+.stimer.st-prep .st-top button,.stimer.st-switch .st-top button{background:rgba(24,34,58,.1)}
+.st-title{flex:1;min-width:0;text-align:center}
+.st-title b{display:block;font-size:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-title span,.st-lbl,.st-below{color:var(--muted)}
+.stimer.st-prep .st-title span,.stimer.st-prep .st-lbl,.stimer.st-prep .st-below,.stimer.st-switch .st-title span,.stimer.st-switch .st-lbl,.stimer.st-switch .st-below{color:#5c4a00}
+.st-chip{align-self:center;margin-top:16px;padding:7px 16px;border-radius:999px;background:var(--nav);color:#fff;font-weight:700;font-size:.92rem;letter-spacing:.04em}
+.stimer.st-prep .st-chip,.stimer.st-switch .st-chip{background:rgba(24,34,58,.12);color:#18223a}
+.st-mid{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:0 16px}
+.st-lbl{font-size:1.2rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.st-num{font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.04em;font-size:min(68vw,38dvh);color:var(--timer-num)}
+.st-num.long{font-size:min(44vw,30dvh)}
+.stimer.st-paused .st-num{color:var(--faint)}
+.st-below{font-size:1.05rem}
+.st-pill{margin-top:20px;display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent-ink);font-weight:700;font-size:1.05rem}
+.stimer.st-switch .st-pill{background:rgba(24,34,58,.08);border-color:transparent;color:#18223a}
+.st-bar{display:flex;gap:8px;padding:0 28px}
+.st-seg{flex:1;position:relative;height:16px;border-radius:8px;background:var(--track)}
+.st-seg i{display:block;height:100%;width:0;border-radius:8px;background:var(--accent)}
+.st-seg.mid::after{content:'';position:absolute;left:50%;top:-6px;width:3px;height:28px;margin-left:-1.5px;border-radius:2px;background:var(--faint)}
+.stimer.st-prep .st-seg,.stimer.st-switch .st-seg{background:rgba(24,34,58,.15)}
+.stimer.st-prep .st-seg i,.stimer.st-switch .st-seg i{background:#18223a}
+.stimer.st-paused .st-seg i{opacity:.5}
+.st-sides{display:flex;padding:10px 28px 0;font-size:.88rem;color:var(--muted)}
+.st-sides span{flex:1;text-align:center}
+.st-sides .on{font-weight:700;color:var(--ink)}
+.stimer.st-switch .st-sides{color:#5c4a00}
+.st-ctl{display:flex;gap:12px;padding:32px 24px 36px}
+.st-ctl button{flex:1;height:64px;border-radius:16px;font-size:1.1rem;font-weight:700;gap:10px}
+.st-ctl .main{flex:1.4}
+.st-ctl .soft,.st-ctl .soft:hover{background:var(--chip);color:var(--ink)}
+.st-ctl .dark,.st-ctl .dark:hover{background:var(--nav);color:#fff}
+.stimer.st-prep .st-ctl .dark,.stimer.st-switch .st-ctl .dark{background:#18223a;color:#facc15}
+.st-okbox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 32px;text-align:center}
+.st-okbox .ok{width:120px;height:120px;border-radius:50%;background:var(--done);color:#fff;display:flex;align-items:center;justify-content:center}
+.st-okbox .ok .ic{width:64px;height:64px;stroke-width:2.6}
+.st-okbox h2{margin:10px 0 0;font-size:2.4rem;font-weight:800}
+.st-okbox p{margin:0;font-size:1.2rem;font-weight:600}
+.st-okbox .sides{display:flex;gap:10px}
+.st-okbox .sides span{padding:10px 16px;border-radius:12px;background:var(--done-card);font-size:1rem}
+@media (prefers-reduced-motion:reduce){.stimer{transition:none}}
 
 /* ---- Historial ---- */
 .h-card{cursor:pointer}
@@ -530,6 +585,7 @@ body.split-on main{padding-bottom:0}
   .sets.t-reps{grid-template-columns:36px minmax(0,1fr) 72px 46px}
   .sets.t-tiempo{grid-template-columns:36px minmax(0,1fr) 76px 46px}
   .sets.t-distancia{grid-template-columns:36px minmax(0,1fr) 62px 62px 46px}
+  .sets.t-tiempo.crono{grid-template-columns:36px minmax(0,1fr) 70px 48px 46px}
   input,select,textarea{font-size:16px}
   .grid2,.grid3,.guide .two{grid-template-columns:minmax(0,1fr)}
   .grid2.keep{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -623,6 +679,10 @@ body.split-on main{padding-bottom:0}
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
  </defs>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="i-volume-off" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+  <symbol id="i-replay" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
 </svg>
 
 <div class="app">
@@ -786,6 +846,9 @@ function normalizeExercise(e){
     tech:normalizeTech(e.tech),
     hevy:strList(e.hevy,20),
     stepKg:(()=>{ const v=parseNum(e.stepKg); return v>0&&v<=50?Math.round(v*1000)/1000:null; })(),
+    /* Por lados (solo en ejercicios de tiempo): cada serie es lado izquierdo + lado derecho y el tiempo es por lado.
+       La plancha lateral precargada viene activada mientras no se cambie. */
+    sides:e.sides===true||(e.sides===undefined&&e.id==='ex:plancha-lateral'),
     archived:e.archived===true,
     updatedAt:validIso(e.updatedAt)?e.updatedAt:''
   };
@@ -809,7 +872,9 @@ function normalizeFolder(f){
 function normalizeSet(x){
   x=x&&typeof x==='object'?x:{};
   return {id:str(x.id,80)||newId(),kind:KINDS[x.kind]?x.kind:'normal',kg:numOrNull(x.kg,-500,2000),reps:numOrNull(x.reps,0,10000),
-    secs:numOrNull(x.secs,0,86400),km:numOrNull(x.km,0,1000),done:x.done===true};
+    secs:numOrNull(x.secs,0,86400),km:numOrNull(x.km,0,1000),done:x.done===true,
+    /* Series por lados con tiempos distintos: [izquierdo, derecho]; secs guarda el menor */
+    ...(Array.isArray(x.sideSecs)&&x.sideSecs.length===2&&x.sideSecs.every(v=>v>=0&&v<=86400&&isFinite(v))?{sideSecs:x.sideSecs.map(v=>Math.round(+v))}:{})};
 }
 function normalizeEntry(e){
   e=e&&typeof e==='object'?e:{};
@@ -921,6 +986,7 @@ function loadUI(){
       if(u.collapsed&&typeof u.collapsed==='object') d.collapsed=u.collapsed;
       ['statPeriod','statMetric','calMonth','exPane','exMetric','rtMetric','chPeriod','openFor','lastTouched','justFinished'].forEach(k=>{ if(typeof u[k]==='string') d[k]=u[k]; });
       d.focus=u.focus===true;
+      d.timerMute=u.timerMute===true;
       if(u.openEntries&&typeof u.openEntries==='object') d.openEntries=u.openEntries;
     }
   }catch(e){}
@@ -1179,6 +1245,7 @@ function goBack(){
 }
 window.addEventListener('popstate',e=>{
   if(ignorePop>0){ ignorePop--; if(!ignorePop){ const q=histQueue; histQueue=[]; q.forEach(f=>f()); } return; }
+  if(tm){ tmClose(true); return; }
   if(sheetOpen){ closeSheet(true); return; }
   const st=e.state;
   if(st&&VIEWS[st.view]){ ['view','exId','routineId','sessionId'].forEach(k=>{ if(typeof st[k]==='string') ui[k]=st[k]; }); }
@@ -1273,7 +1340,7 @@ function sessionStats(s){
 }
 function setText(x,ex,unit='kg'){
   const t=ex?ex.type:'peso_reps';
-  if(t==='tiempo') return x.secs!=null?fmtSecs(x.secs):'—';
+  if(t==='tiempo') return x.sideSecs?`${x.sideSecs.map(v=>fmtSecs(v).replace(' s','')).join(' · ')} s`:x.secs!=null?fmtSecs(x.secs):'—';
   if(t==='distancia') return [x.km!=null?fmtNum(x.km,2)+' km':'',x.secs!=null?fmtSecs(x.secs):''].filter(Boolean).join(' · ')||'—';
   if(t==='reps'||x.kg==null) return x.reps!=null?`${fmtNum(x.reps,0)} rep.`:'—';
   return `${fmtW(x.kg,unit)} ${unit} × ${x.reps!=null?fmtNum(x.reps,0):'—'}`;
@@ -1956,7 +2023,7 @@ function entryCard(s,en,idx){
   const info=el('div','ex-info');
   const line=(icon,text)=>{ const l=el('div','line'); l.append(ic(icon),el('span','',text)); info.append(l); };
   if(item){
-    const target=ex.type==='tiempo'?`${item.sets} × ${item.repMin===item.repMax?fmtSecs(item.repMin):fmtSecs(item.repMin)+'–'+fmtSecs(item.repMax)}`:`${item.sets} × ${item.repMin===item.repMax?item.repMin:item.repMin+'–'+item.repMax}`;
+    const target=ex.type==='tiempo'?`${item.sets} × ${item.repMin===item.repMax?fmtSecs(item.repMin):fmtSecs(item.repMin)+'–'+fmtSecs(item.repMax)}${ex.sides?' por lado':''}`:`${item.sets} × ${item.repMin===item.repMax?item.repMin:item.repMin+'–'+item.repMax}`;
     line('flag',[target,`descanso ${fmtSecs(item.restSec||ex.restSec)}`].join(' · '));
     const d=el('span','dot '+item.prio); d.title=PRIO[item.prio]; d.style.margin='5px 3px 0'; const l=info.lastChild; l.replaceChild(d,l.firstChild);
   }
@@ -1968,15 +2035,16 @@ function entryCard(s,en,idx){
   const nb=notesBlock(ex,item,getRt(s.routineId),P.last,true); if(nb) card.append(nb);
   if(live&&P.sugg&&(P.sugg.text||en.plan)) card.append(suggBox(s,en,P));
   /* Tabla de series */
-  const t=ex.type, grid=el('div','sets t-'+t);
+  const t=ex.type, crono=t==='tiempo'&&live&&!isDesk(), grid=el('div','sets t-'+t+(crono?' crono':''));
   const h=c=>{ const e=el('div','h',c); return e; };
   grid.append(h('Serie'),h('Anterior'));
   if(t==='peso_reps'){ const ub=btn(unit,'unit-btn','Cambiar entre kg y lb',()=>toggleUnit(s,en),'swap'); grid.append(ub,h('Reps')); }
   else if(t==='reps') grid.append(h('Reps'));
-  else if(t==='tiempo') grid.append(h('Tiempo'));
+  else if(t==='tiempo'){ grid.append(h(ex.sides?'Por lado':'Tiempo')); if(crono) grid.append(h('Crono')); }
   else grid.append(h('km'),h('Tiempo'));
   grid.append(h(''));
   let n=0;
+  const nextSet=crono?en.sets.find(x=>!x.done):null;
   en.sets.forEach((x,i)=>{
     if(x.kind!=='warmup') n++;
     const r=P.rows[i], row=el('div','set-row'+(x.done?' done':'')); row.dataset.set=x.id;
@@ -1987,7 +2055,10 @@ function entryCard(s,en,idx){
     const ph=r.ph||{};
     if(t==='peso_reps'){ row.append(inp('kg','decimal',ph.kg!=null?fmtW(ph.kg,unit):'',x.kg!=null?fmtW(x.kg,unit):''),inp('reps','numeric',ph.reps!=null?String(ph.reps):(item&&x.kind!=='warmup'?`${item.repMin}–${item.repMax}`:''),x.reps!=null?String(x.reps):'')); }
     else if(t==='reps') row.append(inp('reps','numeric',ph.reps!=null?String(ph.reps):'',x.reps!=null?String(x.reps):''));
-    else if(t==='tiempo') row.append(inp('secs','numeric',ph.secs!=null?fmtSecs(ph.secs):'',x.secs!=null?fmtSecs(x.secs).replace(' s',''):''));
+    else if(t==='tiempo'){
+      row.append(inp('secs','numeric',ph.secs!=null?fmtSecs(ph.secs):'',x.sideSecs?x.sideSecs.map(v=>fmtSecs(v).replace(' s','')).join('·'):x.secs!=null?fmtSecs(x.secs).replace(' s',''):''));
+      if(crono){ const cb=btn('','crono-btn'+(x.done?' again':x===nextSet?' next':''),x.done?`Cronometrar otra vez la serie ${kindLabel(x,n)}`:`Cronometrar la serie ${kindLabel(x,n)}`,()=>openSetTimer(s,en,x,r.ph),x.done?'replay':'play'); row.append(cb); }
+    }
     else row.append(inp('km','decimal',ph.km!=null?fmtNum(ph.km,2):'',x.km!=null?fmtNum(x.km,2):''),inp('secs','numeric',ph.secs!=null?fmtSecs(ph.secs):'',x.secs!=null?fmtSecs(x.secs).replace(' s',''):''));
     const ck=btn('','chk'+(x.done?' on':''),x.done?'Desmarcar serie':'Marcar serie hecha',()=>toggleDone(s,en,x,r.ph),'check');
     ck.setAttribute('aria-pressed',String(x.done));
@@ -2012,7 +2083,11 @@ function refreshCard(s,en){
 function onSetInput(s,en,x,f,v){
   if(f==='kg'){ const n=parseNum(v); x.kg=n==null?null:fromUnit(n,en.unit); }
   else if(f==='reps'){ const n=parseNum(v); x.reps=n==null?null:Math.max(0,Math.round(n)); }
-  else if(f==='secs') x.secs=parseSecs(v);
+  else if(f==='secs'){
+    const m=String(v??'').match(/^\s*(\d+(?::\d{1,2})?)\s*[·.\/-]\s*(\d+(?::\d{1,2})?)\s*$/), ex=getEx(en.exerciseId);
+    if(m&&ex&&ex.sides){ const a=parseSecs(m[1]), b=parseSecs(m[2]); x.sideSecs=[a,b]; x.secs=Math.min(a,b); if(a===b) delete x.sideSecs; }
+    else { x.secs=parseSecs(v); delete x.sideSecs; }
+  }
   else if(f==='km'){ const n=parseNum(v); x.km=n==null?null:Math.max(0,n); }
   dataRev++; saveSoon();
 }
@@ -2108,7 +2183,7 @@ function miniCard(s,en,P){
   const h=btn('','mini-h',`Desplegar ${ex.name}`,()=>setOpen(s,en,true),'chev-right');
   const t=el('span','mini-t'); t.append(el('b','',ex.name));
   const reps=item?(item.repMin===item.repMax?item.repMin:`${item.repMin}–${item.repMax}`):'';
-  t.append(el('span','mini-s',d?setsSummary(en,ex,en.unit):item?`Objetivo ${item.sets} × ${ex.type==='tiempo'?fmtSecs(item.repMin):reps}`:pl(work.length,'serie','series')));
+  t.append(el('span','mini-s',d?setsSummary(en,ex,en.unit):item?`Objetivo ${item.sets} × ${ex.type==='tiempo'?fmtSecs(item.repMin)+(ex.sides?' por lado':''):reps}`:pl(work.length,'serie','series')));
   h.append(t);
   const st=el('span','mini-r');
   if(en.pain) st.append(chip(PAIN[en.pain],'care','zap'));
@@ -2246,6 +2321,7 @@ function entryMenu(s,en,idx){
   if(it) c.append(sheetItem('list','Nota en esta rutina',()=>{ closeSheet(); itemNoteSheet(rt,it); },{small:'solo en '+rt.name}));
   c.append(sheetItem('timer','Descanso',()=>{ closeSheet(); restSheet(ex); },{small:fmtSecs(ex.restSec)}));
   if(ex.type==='peso_reps') c.append(stepItem(ex));
+  if(ex.type==='tiempo') c.append(sidesItem(ex));
   c.append(sheetItem('chev-right','Ver historial del ejercicio',()=>{ closeSheet(); flushSave(); nav('exercise',{exId:ex.id}); }));
   if(idx>0) c.append(sheetItem('arrow-up','Subir',()=>{ closeSheet(); commit(null,()=>{ s.entries.splice(idx,1); s.entries.splice(idx-1,0,en); }); }));
   if(idx<s.entries.length-1) c.append(sheetItem('arrow-down','Bajar',()=>{ closeSheet(); commit(null,()=>{ s.entries.splice(idx,1); s.entries.splice(idx+1,0,en); }); }));
@@ -2299,6 +2375,10 @@ function stepSheet(ex){
     });
   }));
   openSheet('Salto de peso · '+ex.name,c);
+}
+/* Por lados: izquierdo + derecho en cada serie (ejercicios de tiempo) */
+function sidesItem(ex){
+  return sheetItem('repeat','Por lados',()=>{ closeSheet(); commit(ex.sides?`⏱️ ${ex.name}: un solo tiempo por serie`:`⏱️ ${ex.name}: izquierdo y derecho en cada serie`,()=>{ ex.sides=!ex.sides; }); },{small:ex.sides?'Sí · izquierdo y derecho':'No',tick:ex.sides});
 }
 function stepItem(ex){ const si=stepInfo(ex); return sheetItem('trend','Salto de peso',()=>{ closeSheet(); stepSheet(ex); },{small:fmtStep(si.kg,ex.unit)+(si.src==='own'?'':' · automático')}); }
 function restSheet(ex){
@@ -2613,6 +2693,175 @@ async function updateWakeLock(){
 document.addEventListener('visibilitychange',()=>{ updateWakeLock(); if(document.visibilityState==='visible'){ tick(); renderRestBar(); } else flushSave(); });
 window.addEventListener('pagehide',flushSave);
 
+/* ================= Cronómetro de las series de tiempo =================
+   Pantalla completa al pulsar ▶ en una serie de tiempo: «Prepárate» 3 s en amarillo, cuenta atrás con números grandes
+   y barra, voz a la mitad y pitidos en los 3 últimos segundos. Al llegar a 0 guarda la serie y, al cerrarse,
+   empieza el descanso de siempre. Ejercicios «por lados»: izquierdo → «Cambia de lado» (5 s) → derecho.
+   «Terminar» guarda lo que llevas; cerrar (✕ o atrás) no guarda nada. Estado solo en memoria. */
+const TM_PREP=3, TM_SWITCH=5, TM_DONE_MS=2000;
+let tm=null, tmVoice=null;
+const tmFmt=s=>s>=60?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:String(s);
+function tmTone(freq,dur,at=0){
+  if(!audioCtx||ui.timerMute) return;
+  try{ const t=audioCtx.currentTime+at, o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.type='sine'; o.frequency.value=freq;
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.5,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+dur+.03); }catch(e){}
+}
+function tmSay(text){
+  if(ui.timerMute||!('speechSynthesis' in window)) return;
+  try{
+    const ss=window.speechSynthesis;
+    if(!tmVoice){ const vs=ss.getVoices(); tmVoice=vs.find(v=>/^es[-_]ES/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang))||null; }
+    const u=new SpeechSynthesisUtterance(text); u.lang='es-ES'; u.rate=1.05; if(tmVoice) u.voice=tmVoice;
+    ss.cancel(); ss.speak(u);
+  }catch(e){}
+}
+const tmHush=()=>{ try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){} };
+function tmVibrate(p){ if(appState.settings.vibrate&&navigator.vibrate) try{ navigator.vibrate(p); }catch(e){} }
+function openSetTimer(s,en,x,ph){
+  if(tm||s.endedAt) return;
+  const ex=getEx(en.exerciseId); if(!ex) return;
+  const rt=getRt(s.routineId), it=rt&&rt.items.find(i=>i.id===en.itemId);
+  const typed=x.sideSecs?Math.max(...x.sideSecs):x.secs, target=(ph&&ph.secs>0&&ph.secs)||(it&&it.repMin>0&&it.repMin)||0;
+  /* Duración: la que hayas escrito; si repites una serie ya hecha, el objetivo */
+  const secs=Math.round((x.done?target||typed:typed||target)||30);
+  const work=en.sets.filter(y=>y.kind!=='warmup');
+  const label=x.kind==='warmup'?'Calentamiento':`Serie ${work.indexOf(x)+1} de ${work.length}`;
+  unlockAudio(); tmVoice=null; try{ if('speechSynthesis' in window) speechSynthesis.getVoices(); }catch(e){}
+  if(ui.rest) stopRest();
+  if(isTyping()) document.activeElement.blur();
+  tm={sid:s.id,eid:en.id,xid:x.id,name:ex.name,label,secs:clamp(secs,1,86400),sides:ex.sides,phase:'prep',side:0,end:Date.now()+TM_PREP*1000,dur:TM_PREP,left:0,got:[0,0],
+    half:false,halfAt:0,beeped:{},pushed:true,iv:0,doneT:0,ctl:'',apply:null};
+  tmBuild();
+  histDo(()=>{ try{ history.pushState(Object.assign({},history.state,{timer:1}),''); }catch(e){ if(tm) tm.pushed=false; } });
+  tm.iv=setInterval(tmTick,100); tmTick();
+}
+function tmBuild(){
+  const o=el('div','stimer st-prep'); o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label','Cronómetro · '+tm.name);
+  const top=el('div','st-top'), ttl=el('div','st-title');
+  ttl.append(el('b','',tm.name),el('span','',`${tm.label} · ${fmtSecs(tm.secs)}${tm.sides?' por lado':''}`));
+  const snd=btn('','',null,()=>{ ui.timerMute=!ui.timerMute; saveUI(); if(ui.timerMute) tmHush(); tmSnd(); });
+  top.append(btn('','','Cerrar el cronómetro sin guardar',()=>tmClose(),'x'),ttl,snd);
+  o.append(top);
+  if(tm.sides) o.append(el('div','st-chip'));
+  const mid=el('div','st-mid'), pill=el('div','st-pill');
+  pill.append(ic('volume'),el('span')); pill.hidden=true;
+  const num=el('div','st-num'); num.setAttribute('aria-live','off');
+  mid.append(el('div','st-lbl'),num,el('div','st-below'),pill); o.append(mid);
+  const bar=el('div','st-bar'); for(let i=0;i<(tm.sides?2:1);i++){ const g=el('div','st-seg'); g.append(el('i')); bar.append(g); } o.append(bar);
+  if(tm.sides){ const sd=el('div','st-sides'); sd.append(el('span','','Izquierdo'),el('span','','Derecho')); o.append(sd); }
+  o.append(el('div','st-ctl'));
+  document.body.append(o); tm.o=o; tmSnd();
+}
+function tmSnd(){
+  const b=tm.o.querySelector('.st-top button:last-child'), m=!!ui.timerMute;
+  b.replaceChildren(ic(m?'volume-off':'volume')); b.classList.toggle('off',m);
+  b.title=m?'Activar voz y pitidos':'Silenciar voz y pitidos'; b.setAttribute('aria-label',b.title);
+}
+const tmLeft=()=>tm.phase==='paused'?tm.left:Math.max(0,tm.end-Date.now());
+/* Las fases se encadenan desde el final de la anterior: si el móvil congela la app un momento, al volver se pone al día */
+function tmGo(phase,dur,from){ tm.phase=phase; tm.dur=dur; tm.end=from+dur*1000; tm.half=false; tm.halfAt=0; tm.beeped={}; }
+function tmTick(){
+  if(!tm||tm.phase==='done') return;
+  const now=Date.now();
+  let guard=0;
+  while(tm.phase!=='paused'&&now>=tm.end&&guard++<6){
+    const fresh=now-tm.end<1500, from=tm.end;
+    if(tm.phase==='prep'||tm.phase==='switch'){ tmGo('work',tm.secs,from); if(fresh) tmTone(1320,.22); }
+    else{
+      tm.got[tm.side]=tm.secs;
+      if(tm.sides&&tm.side===0){ tm.side=1; tmGo('switch',TM_SWITCH,from); if(fresh){ tmSay('Cambia de lado'); tmVibrate(200); } }
+      else{ tmFinish(); return; }
+    }
+  }
+  const left=tmLeft();
+  if(tm.phase==='work'){
+    const total=tm.secs*1000;
+    if(!tm.half&&tm.secs>=10&&left<=total/2){ tm.half=true; if(total/2-left<1500){ tm.halfAt=now; tmSay('¡Ánimo, estás a la mitad!'); } }
+    const sec=Math.ceil(left/1000);
+    if(sec>=1&&sec<=3&&sec<tm.secs&&!tm.beeped[sec]){ tm.beeped[sec]=true; if(sec*1000-left<600) tmTone(880,.16); }
+  }
+  tmPaint(now,left);
+}
+function tmPaint(now,left){
+  const o=tm.o, p=tm.phase, wait=p==='prep'||p==='switch', s=Math.ceil(left/1000);
+  o.className='stimer st-'+p;
+  const num=wait?String(Math.max(1,s)):tmFmt(s), ne=o.querySelector('.st-num');
+  if(ne.textContent!==num) ne.textContent=num;
+  ne.classList.toggle('long',num.length>2);
+  o.querySelector('.st-lbl').textContent=p==='prep'?'Prepárate':p==='switch'?'Cambia de lado':p==='paused'?'En pausa':s<=3?'Último empujón':'Aguanta';
+  const did=Math.round((tm.secs*1000-left)/1000);
+  o.querySelector('.st-below').textContent=p==='prep'?(tm.sides?'Empiezas por el lado izquierdo':'Empieza la serie en…'):p==='switch'?'Ahora el lado derecho':p==='paused'?`llevas ${fmtSecs(did)} de ${fmtSecs(tm.secs)}`:`de ${fmtSecs(tm.secs)}`;
+  const pill=o.querySelector('.st-pill'), half=p==='work'&&tm.halfAt&&now-tm.halfAt<3500;
+  pill.hidden=!(half||p==='switch');
+  pill.lastChild.textContent=p==='switch'?'«Cambia de lado»':'¡Ánimo, estás a la mitad!';
+  if(tm.sides){
+    o.querySelector('.st-chip').textContent=p==='switch'?`IZQUIERDO HECHO · ${fmtSecs(tm.got[0])}`:tm.side?'LADO DERECHO · 2 de 2':'LADO IZQUIERDO · 1 de 2';
+    o.querySelectorAll('.st-sides span').forEach((x,i)=>x.classList.toggle('on',!wait&&i===tm.side));
+  }
+  o.querySelectorAll('.st-seg').forEach((g,i)=>{
+    let w=0;
+    if(p==='prep') w=i===0?100*left/(TM_PREP*1000):0;
+    else if(i<tm.side||(p==='switch'&&i===0)) w=100;
+    else if(i===tm.side&&p!=='switch') w=100*(1-left/(tm.secs*1000));
+    g.firstChild.style.width=clamp(w,0,100).toFixed(1)+'%';
+    g.classList.toggle('mid',(p==='work'||p==='paused')&&i===tm.side&&tm.secs>=10);
+  });
+  const key=p+(tm.sides?tm.side:'');
+  if(tm.ctl!==key){
+    tm.ctl=key; const c=o.querySelector('.st-ctl'); c.replaceChildren();
+    if(wait) c.append(btn('Empezar ya','dark',null,tmSkip,'skip'));
+    else{
+      const stop=tm.sides&&tm.side===0?btn('Cambiar de lado','soft',null,tmStop,'repeat'):btn('Terminar','soft',null,tmStop,'flag');
+      c.append(stop,p==='paused'?btn('Seguir','main',null,tmResume,'play'):btn('Pausa','main dark',null,tmPause,'pause'));
+    }
+  }
+}
+function tmSkip(){ if(!tm) return; unlockAudio(); tmGo('work',tm.secs,Date.now()); tmTone(1320,.22); tmTick(); }
+function tmPause(){ if(!tm||tm.phase!=='work') return; tm.left=tmLeft(); tm.phase='paused'; tmHush(); tmTick(); }
+function tmResume(){ if(!tm||tm.phase!=='paused') return; unlockAudio(); tm.phase='work'; tm.end=Date.now()+tm.left; tmTick(); }
+/* «Terminar» (o «Cambiar de lado»): cuenta lo que llevas en este lado */
+function tmStop(){
+  if(!tm||(tm.phase!=='work'&&tm.phase!=='paused')) return;
+  const left=tmLeft(); tm.got[tm.side]=Math.round((tm.secs*1000-left)/1000); tmHush();
+  if(tm.sides&&tm.side===0){ tm.side=1; tmGo('switch',TM_SWITCH,Date.now()); tmSay('Cambia de lado'); tmTick(); }
+  else tmFinish();
+}
+function tmFinish(){
+  const t=tm, got=t.sides?t.got:[t.got[0]];
+  clearInterval(t.iv);
+  if(Math.max(...got)<1){ tmClose(); return; }
+  const s=liveSession(), en=s&&s.id===t.sid?s.entries.find(e=>e.id===t.eid):null, x=en?en.sets.find(y=>y.id===t.xid):null;
+  if(x){
+    /* Se guarda ya (por si se cierra la app); marcarla como hecha, con su descanso, se hace al cerrar esta pantalla */
+    x.secs=Math.min(...got)||Math.max(...got);
+    if(t.sides&&got[0]!==got[1]) x.sideSecs=[got[0],got[1]]; else delete x.sideSecs;
+    dataRev++; clearTimeout(saveTimer); saveTimer=null; save();
+    t.apply=()=>{ const s2=liveSession(), e2=s2&&s2.entries.find(e=>e.id===t.eid), x2=e2&&e2.sets.find(y=>y.id===t.xid); if(!x2) return; if(!x2.done) toggleDone(s2,e2,x2,null); else refreshCard(s2,e2); };
+  }
+  t.phase='done';
+  tmHush(); tmTone(1320,.18); tmTone(1320,.3,.26); tmVibrate([250,120,400]);
+  const o=t.o; o.className='stimer st-done'; o.replaceChildren();
+  const d=el('div','st-okbox'), ok=el('div','ok'); ok.append(ic('check')); d.append(ok,el('h2','','¡Hecho!'));
+  const name=t.label.replace(/ de \d+$/,'');
+  if(!x) d.append(el('p','','No se ha guardado: la serie ya no está en la sesión'));
+  else if(t.sides){ d.append(el('p','',name+' guardada')); const sd=el('div','sides'); ['Izquierdo','Derecho'].forEach((k,i)=>{ const b=el('span'); b.append(document.createTextNode(k+' '),el('b','',fmtSecs(got[i]))); sd.append(b); }); d.append(sd); }
+  else d.append(el('p','',`${name} · ${fmtSecs(got[0])} guardada`));
+  o.append(d); setTimeout(()=>{ if(tm===t) o.addEventListener('click',()=>tmClose()); },350); // el toque de «Terminar» no la cierra
+  t.doneT=setTimeout(()=>tmClose(),TM_DONE_MS);
+}
+function tmClose(fromPop=false){
+  if(!tm) return;
+  const t=tm; tm=null;
+  clearInterval(t.iv); clearTimeout(t.doneT);
+  if(t.phase!=='done') tmHush();
+  if(t.o) t.o.remove();
+  if(!fromPop&&t.pushed){ ignorePop++; history.back(); }
+  if(t.apply) t.apply();
+  else if(t.phase!=='done'||!t.got.some(v=>v>=1)) showToast('⏱️ Cronómetro cerrado sin guardar');
+  if(renderPending&&!uiBusy()){ renderPending=false; renderApp(); }
+}
+
 /* ================= Selector de ejercicios ================= */
 function pickExercise(title,onPick){
   const c=el('div');
@@ -2829,6 +3078,7 @@ function exerciseMenu(e){
   const c=el('div'), h=exHistory(e.id).length;
   c.append(sheetItem('pin','Nota del ejercicio',()=>{ closeSheet(); fixedNoteSheet(e); },{small:'en todas las rutinas'}));
   if(e.type==='peso_reps') c.append(stepItem(e));
+  if(e.type==='tiempo') c.append(sidesItem(e));
   c.append(sheetItem('swap','Unir con otro ejercicio…',()=>{ closeSheet(); mergeSheet(e); },{small:'si es el mismo con otro nombre'}));
   c.append(sheetItem('archive',e.archived?'Recuperar del archivo':'Archivar',()=>{ closeSheet(); commit(e.archived?'📦 Ejercicio recuperado':'📦 Ejercicio archivado',()=>{ e.archived=!e.archived; }); }));
   c.append(sheetItem('trash','Borrar',()=>{ closeSheet();
@@ -2855,6 +3105,10 @@ function editExerciseSheet(e,{name='',onCreate}={}){
     w.append(r); return {node:w,get:()=>[...set]}; };
   const sec=checks('Músculos secundarios',MUSCLES,x.secondary), care=checks('Cuidados',CARE,x.careFlags);
   c.append(sec.node,care.node);
+  const sd=el('div','seg'); let sides=x.sides;
+  [['No',false],['Izquierdo y derecho',true]].forEach(([t,v])=>{ const b=btn(t,sides===v?'active':'',null,()=>{ sides=v; sd.querySelectorAll('button').forEach((y,i)=>y.classList.toggle('active',(i===1)===v)); }); sd.append(b); });
+  const sdF=fld('Por lados (tiempo por lado)',sd); c.append(sdF);
+  const showSides=()=>{ sdF.hidden=ty.value!=='tiempo'; }; ty.addEventListener('change',showSides); showSides();
   const un=el('div','seg'); let unit=x.unit; ['kg','lb'].forEach(u=>{ const b=btn(u,unit===u?'active':'',null,()=>{ unit=u; un.querySelectorAll('button').forEach(y=>y.classList.toggle('active',y.textContent===u)); }); un.append(b); });
   c.append(fld('Unidad de peso',un));
   const no=el('input'); no.value=x.note; no.placeholder='Por ejemplo: polea en el 16';
@@ -2866,7 +3120,7 @@ function editExerciseSheet(e,{name='',onCreate}={}){
   const hv=ta('Nombres en Hevy (para importar)',x.hevy); const det=el('details'); det.append(el('summary','small muted','Avanzado'),hv.node); c.append(det);
   const save=()=>{
     const n=nm.value.trim(); if(!n){ nm.focus(); showToast('⚠️ Escribe el nombre del ejercicio'); return; }
-    const nx=normalizeExercise(Object.assign({},x,{name:n,muscle:mu.value,equipment:eq.value,type:ty.value,restSec:parseInt(rs.value,10)||0,secondary:sec.get(),careFlags:care.get(),unit,note:no.value.trim(),tech:{how:how.get(),avoid:av.get(),alts:al.get()},hevy:hv.get(),updatedAt:x.updatedAt}));
+    const nx=normalizeExercise(Object.assign({},x,{name:n,muscle:mu.value,equipment:eq.value,type:ty.value,restSec:parseInt(rs.value,10)||0,secondary:sec.get(),careFlags:care.get(),unit,note:no.value.trim(),tech:{how:how.get(),avoid:av.get(),alts:al.get()},hevy:hv.get(),sides:ty.value==='tiempo'&&sides,updatedAt:x.updatedAt}));
     closeSheet();
     if(isNew){ commit('✏️ Ejercicio creado',()=>{ appState.exercises.push(nx); }); if(onCreate) onCreate(nx.id); }
     else commit('✏️ Ejercicio guardado',()=>{ if(sigOf(nx)===sigOf(e)) return false; Object.assign(e,nx); });
@@ -2937,7 +3191,7 @@ function renderRoutine(main){
     const m=el('div','m'); m.tabIndex=0; m.setAttribute('role','button');
     const b=el('b'); const d=el('span','dot '+it.prio); d.title=PRIO[it.prio]; b.append(d,document.createTextNode(ex.name)); m.append(b);
     const reps=ex.type==='tiempo'?(it.repMin===it.repMax?fmtSecs(it.repMin):`${fmtSecs(it.repMin)}–${fmtSecs(it.repMax)}`):(it.repMin===it.repMax?it.repMin:`${it.repMin}–${it.repMax}`);
-    m.append(el('div','meta',[`${it.sets} × ${reps}`,it.warmup?pl(it.warmup,'aproximación','aproximaciones'):'',`descanso ${fmtSecs(it.restSec||ex.restSec)}`].filter(Boolean).join(' · ')));
+    m.append(el('div','meta',[`${it.sets} × ${reps}${ex.type==='tiempo'&&ex.sides?' por lado':''}`,it.warmup?pl(it.warmup,'aproximación','aproximaciones'):'',`descanso ${fmtSecs(it.restSec||ex.restSec)}`].filter(Boolean).join(' · ')));
     if(it.alts.length) m.append(el('div','meta','Alternativas: '+it.alts.map(exName).join(', ')));
     const nb=notesBlock(ex,it,r,null,false); if(nb){ nb.style.margin='4px 0 0'; m.append(nb); }
     m.addEventListener('click',()=>editItemSheet(r,it)); m.addEventListener('keydown',e=>{ if(e.key==='Enter') editItemSheet(r,it); });
@@ -3513,6 +3767,8 @@ function renderHelp(main){
      ['Cambiar de ejercicio:','botón ⇄: alternativas de la rutina o cualquier otro ejercicio. La próxima vez que hagas esa rutina se repite el cambio.'],
      ['Técnica:','pulsa el nombre del ejercicio o el icono del libro.'],
      ['Descanso:','empieza solo al marcar una serie; abajo puedes restar o sumar 15 s o saltarlo. Al acabar vibra y suena. La pantalla no se apaga mientras estás en la sesión.'],
+     ['Series de tiempo (plancha, comba…):','pulsa ▶ en la serie y se abre el cronómetro a pantalla completa: 3 s en amarillo para prepararte, la cuenta atrás con una barra, una voz a la mitad («¡Ánimo, estás a la mitad!», en series de 10 s o más) y pitidos en los 3 últimos segundos. Al llegar a 0 la serie se guarda y, al cerrarse la pantalla, empieza el descanso de siempre. Dura lo que hayas escrito en la serie o, si no, lo de la rutina. «Pausa» la detiene, «Terminar» guarda el tiempo que llevas y ✕ (o el botón atrás) cierra sin guardar. El altavoz de arriba silencia la voz y los pitidos; suenan por el volumen multimedia. En una serie ya hecha, el botón verde la vuelve a cronometrar.'],
+     ['Por lados:','en los ejercicios de tiempo marcados «Por lados» (la plancha lateral ya viene así; se cambia en ⋯ del ejercicio o al editar el ejercicio), cada serie es lado izquierdo y lado derecho, con 5 s en amarillo para cambiar de lado. El tiempo es por lado. Si un lado se queda corto, se guardan los dos (izquierdo · derecho, p. ej. 30·24) y cuenta el menor; a mano se escribe igual, con punto: 30.24.'],
      ['Descanso con la app minimizada:','Android congela las apps que no están delante, salvo las que reproducen sonido. Por eso el descanso se reproduce como un audio (lo verás en la notificación de reproducción, con su barra de progreso): pita en los 3 últimos segundos y al terminar, aunque la app esté minimizada o la pantalla apagada. Suena con el volumen multimedia: súbelo antes de empezar. En esa notificación, pausa = saltar el descanso. Para que además vibre, permite los avisos en Ajustes → Descanso. Se puede desactivar en Ajustes → Descanso → «Seguir contando con la app minimizada».'],
      ['Terminar:','las series sin marcar se descartan. Si cierras la app a mitad, la sesión sigue guardada y aparece al volver.']]);
   H('Cómo ha ido cada ejercicio');
@@ -3968,7 +4224,7 @@ function fingerprint(st){
 /* Un dispositivo recién estrenado adopta lo de GitHub tal cual */
 function adoptRemote(remote,local){ const st=clone(remote); st.settings=local.settings; return normalizeState(st); }
 /* Mientras se escribe, hay una hoja abierta o se arrastra, no se cambian los datos por debajo: se reintenta después */
-const uiBusy=()=>isTyping()||sheetOpen||!!dnd;
+const uiBusy=()=>isTyping()||sheetOpen||!!dnd||!!tm;
 function applyMerged(st){
   appState=st; baseSigs=sigsOf(indexState(st)); undoStack.length=0; dataRev++;
   persist(); renderApp();
